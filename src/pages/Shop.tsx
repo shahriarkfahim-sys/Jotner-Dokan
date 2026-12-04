@@ -4,10 +4,15 @@ import { Product } from '../types';
 import { getAllProducts } from '../services/productService';
 import ProductCard from '../components/ProductCard';
 import { motion, AnimatePresence } from 'motion/react';
+import { useLang } from '../lib/i18n';
+
+const CATEGORY_BN: Record<string, string> = { All: 'সব', 'Home Decor': 'হোম ডেকোর', Jewelry: 'গয়না', 'Daily Use': 'দৈনন্দিন ব্যবহার' };
 
 const CATEGORIES = ['All', 'Home Decor', 'Jewelry', 'Daily Use'];
 
 export default function Shop({ id }: { id?: string }) {
+  const { lang } = useLang();
+  const isBn = lang === 'bn';
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -38,8 +43,8 @@ export default function Shop({ id }: { id?: string }) {
     <div id={id} className="pt-32 pb-20 bg-brand-cream">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header className="mb-12">
-          <h1 className="text-5xl font-serif text-brand-olive mb-4">The Collection</h1>
-          <p className="text-neutral-500 max-w-xl">Browse eco-friendly home decor, daily-use pieces, and meaningful gifts created through Jotner Dokan's inclusive marketplace.</p>
+          <h1 className="text-5xl font-bold text-brand-ink mb-4">{isBn ? 'সব পণ্য' : 'All products'}</h1>
+          <p className="text-brand-muted max-w-xl">{isBn ? 'হোম ডেকোর ও দৈনন্দিন ব্যবহারের পণ্য, যা প্রতিবন্ধী শিল্পীদের হাতে তৈরি।' : 'Home décor and everyday products made by artisans with disabilities.'}</p>
         </header>
 
         {/* Toolbar */}
@@ -48,7 +53,7 @@ export default function Shop({ id }: { id?: string }) {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-400" size={18} />
             <input 
               type="text" 
-              placeholder="Search crafts, stories, materials..." 
+              placeholder={isBn ? 'পণ্য খুঁজুন…' : 'Search products…'} 
               className="w-full pl-12 pr-4 py-3 rounded-full bg-white border border-brand-sand focus:outline-none focus:border-brand-olive transition-all"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -60,7 +65,7 @@ export default function Shop({ id }: { id?: string }) {
               className="flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-brand-sand hover:border-brand-olive transition-all"
             >
               <SlidersHorizontal size={18} />
-              <span className="text-sm font-medium">Filters</span>
+              <span className="text-sm font-medium">{isBn ? 'ফিল্টার' : 'Filters'}</span>
             </button>
 
             <div className="relative group">
@@ -69,9 +74,9 @@ export default function Shop({ id }: { id?: string }) {
                 onChange={(e) => setSortBy(e.target.value)}
                 className="appearance-none px-6 py-3 rounded-full bg-white border border-brand-sand hover:border-brand-olive transition-all text-sm font-medium outline-none pr-10"
               >
-                <option value="newest">Newest Arrivals</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
+                <option value="newest">{isBn ? 'নতুন পণ্য' : 'Newest'}</option>
+                <option value="price-low">{isBn ? 'দাম: কম থেকে বেশি' : 'Price: low to high'}</option>
+                <option value="price-high">{isBn ? 'দাম: বেশি থেকে কম' : 'Price: high to low'}</option>
               </select>
               <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400" />
             </div>
@@ -86,11 +91,11 @@ export default function Shop({ id }: { id?: string }) {
               onClick={() => setSelectedCategory(category)}
               className={`px-6 py-2 rounded-full whitespace-nowrap text-sm font-medium transition-all ${
                 selectedCategory === category 
-                ? 'bg-brand-olive text-white shadow-md' 
-                : 'bg-white text-neutral-600 border border-brand-sand hover:border-brand-olive'
+                ? 'bg-brand-primary text-white shadow-md' 
+                : 'bg-white text-brand-ink border border-brand-border hover:border-brand-primary'
               }`}
             >
-              {category}
+              {isBn ? CATEGORY_BN[category] : category}
             </button>
           ))}
         </div>
@@ -124,8 +129,8 @@ export default function Shop({ id }: { id?: string }) {
           </motion.div>
         ) : (
           <div className="text-center py-32 bg-white rounded-[40px] border-2 border-dashed border-brand-sand">
-            <h3 className="text-2xl font-serif text-brand-olive mb-2">No crafts found</h3>
-            <p className="text-neutral-500">Try adjusting your filters or search terms.</p>
+            <h3 className="text-2xl font-bold text-brand-ink mb-2">{isBn ? 'কোনো পণ্য পাওয়া যায়নি' : 'No products found'}</h3>
+            <p className="text-brand-muted">{isBn ? 'অনুসন্ধান বা ফিল্টার বদলে আবার চেষ্টা করুন।' : 'Try a different search or filter.'}</p>
           </div>
         )}
       </div>

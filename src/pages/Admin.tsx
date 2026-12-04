@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { formatPrice } from '../lib/money';
 import { useAuth } from '../context/AuthContext';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { collection, getDocs, orderBy, query, addDoc, updateDoc, doc } from 'firebase/firestore';
 import { Product, Order } from '../types';
 import { Plus, LayoutDashboard, Package, ShoppingBag, Settings, LogOut, Database } from 'lucide-react';
 import { motion } from 'motion/react';
-import { seedDemoData } from '../lib/seedData';
 
 export default function Admin({ id }: { id?: string }) {
   const { user, profile } = useAuth();
@@ -13,7 +13,6 @@ export default function Admin({ id }: { id?: string }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  const [isSeeding, setIsSeeding] = useState(false);
 
   // New Product State
   const [showAddProduct, setShowAddProduct] = useState(false);
@@ -28,19 +27,6 @@ export default function Admin({ id }: { id?: string }) {
 
   const isDev = user?.email === 'shahriar.fahim@brac.net';
 
-  const handleSeed = async () => {
-    if (!window.confirm('This will replace all existing products and artisans. Continue?')) return;
-    setIsSeeding(true);
-    try {
-      await seedDemoData();
-      window.location.reload(); 
-    } catch (err: any) {
-      console.error('Seed error:', err);
-      alert(`Seed failed: ${err.message || 'Unknown error'}`);
-    } finally {
-      setIsSeeding(false);
-    }
-  };
 
   useEffect(() => {
     if (!user || (!isDev && profile?.role !== 'admin' && profile?.role !== 'artisan')) {
@@ -154,20 +140,12 @@ export default function Admin({ id }: { id?: string }) {
                 <h1 className="text-4xl font-serif text-brand-olive mb-2">Welcome Back, {user.displayName}</h1>
                 <p className="text-neutral-500">Here's how your artisan community is doing today.</p>
               </div>
-              <button 
-                onClick={handleSeed}
-                disabled={isSeeding}
-                className="btn-outline flex items-center gap-2 text-xs py-2 disabled:opacity-50"
-              >
-                <Database size={14} />
-                <span>{isSeeding ? 'Seeding...' : 'Seed 30 Demo Products'}</span>
-              </button>
             </header>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               <div className="bg-white p-8 rounded-[32px] shadow-sm border border-brand-sand">
                 <p className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-2">Total Revenue</p>
-                <p className="text-4xl font-serif text-brand-olive">${orders.reduce((sum, o) => sum + o.totalAmount, 0).toFixed(0)}</p>
+                <p className="text-4xl font-serif text-brand-olive">{formatPrice(orders.reduce((sum, o) => sum + o.totalAmount, 0))}</p>
               </div>
               <div className="bg-white p-8 rounded-[32px] shadow-sm border border-brand-sand">
                 <p className="text-xs font-bold uppercase tracking-widest text-neutral-400 mb-2">Active Crafts</p>
@@ -303,7 +281,7 @@ export default function Admin({ id }: { id?: string }) {
                         </div>
                       </td>
                       <td className="px-8 py-4 text-sm text-neutral-500">{product.category}</td>
-                      <td className="px-8 py-4 font-serif font-bold">${product.price}</td>
+                      <td className="px-8 py-4 font-serif font-bold">{formatPrice(product.price)}</td>
                       <td className="px-8 py-4 text-sm">
                          <span className={`px-3 py-1 rounded-full text-[10px] font-bold ${product.stock < 5 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
                            {product.stock} units
@@ -337,7 +315,7 @@ export default function Admin({ id }: { id?: string }) {
                        <h4 className="font-serif text-lg text-brand-olive">Order #{order.id.substring(0, 8)}</h4>
                        <p className="text-xs text-neutral-400">Customer ID: {order.userId.substring(0, 8)} • {new Date(order.createdAt).toLocaleDateString()}</p>
                     </div>
-                    <div className="text-xl font-serif font-bold text-brand-clay">${order.totalAmount.toFixed(2)}</div>
+                    <div className="text-xl font-serif font-bold text-brand-clay">{formatPrice(order.totalAmount)}</div>
                     <div className="flex gap-2">
                        {['confirmed', 'processing', 'shipped', 'delivered'].map(status => (
                          <button 

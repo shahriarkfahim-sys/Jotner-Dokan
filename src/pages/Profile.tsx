@@ -1,4 +1,5 @@
 import { useAuth } from '../context/AuthContext';
+import { useLang } from '../lib/i18n';
 import React, { useState, useEffect } from 'react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
@@ -7,10 +8,12 @@ import { CheckCircle2, Package, Heart, User as UserIcon, LogOut, ChevronRight } 
 import { motion, AnimatePresence } from 'motion/react';
 import ProductCard from '../components/ProductCard';
 
-const formatTk = (amount: number) => `Tk ${amount.toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const formatTk = (amount: number) => `৳${amount.toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const LOCAL_ORDERS_KEY = 'jotnerLocalOrders';
 
 export default function Profile({ id }: { id?: string }) {
+  const { lang } = useLang();
+  const isBn = lang === 'bn';
   const { user, profile, logout, signIn } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [wishlistProducts, setWishlistProducts] = useState<Product[]>([]);
@@ -73,19 +76,19 @@ export default function Profile({ id }: { id?: string }) {
           <div className="w-16 h-16 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-inner">
             <UserIcon size={32} className="text-brand-primary" strokeWidth={1.5} />
           </div>
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 mb-4">Welcome Back</h2>
+          <h2 className="text-3xl font-bold tracking-tight text-slate-900 mb-4">{isBn ? 'আবার স্বাগতম' : 'Welcome back'}</h2>
           <p className="text-slate-500 mb-10 text-sm leading-relaxed">
-            Sign in to access your curated wishlist and sync order tracking to your account. Local checkout also works without sign-in.
+            {isBn ? 'সাইন ইন করে উইশলিস্ট ও অর্ডারের অবস্থা দেখুন। সাইন ইন ছাড়াও অর্ডার করা যায়।' : 'Sign in to see your wishlist and order status. You can also order without signing in.'}
           </p>
           <button onClick={signIn} className="btn-olive w-full py-4 text-sm font-bold shadow-xl shadow-brand-primary/20">
-            Sign In with Google
+            {isBn ? 'Google দিয়ে সাইন ইন' : 'Sign in with Google'}
           </button>
         </div>
       </div>
     );
   }
 
-  if (loading) return <div className="pt-40 text-center font-sans font-bold text-slate-400 animate-pulse uppercase tracking-widest text-xs">Curating your experience...</div>;
+  if (loading) return <div className="pt-40 text-center text-brand-muted">{isBn ? 'লোড হচ্ছে…' : 'Loading…'}</div>;
 
   return (
     <div id={id} className="pt-32 pb-20 bg-brand-bg min-h-screen">
@@ -103,9 +106,9 @@ export default function Profile({ id }: { id?: string }) {
                   </div>
                 )}
               </div>
-              <h3 className="font-bold text-slate-900">{user?.displayName || 'Local Customer'}</h3>
+              <h3 className="font-bold text-slate-900">{user?.displayName || (isBn ? 'অতিথি' : 'Guest')}</h3>
               <p className="text-[10px] text-brand-primary font-bold uppercase tracking-widest mt-1">
-                {user ? `${profile?.role || 'Valued'} Member` : 'Local Test Mode'}
+                {user ? (isBn ? 'সদস্য' : 'Member') : (isBn ? 'অতিথি' : 'Guest')}
               </p>
             </div>
 
@@ -115,7 +118,7 @@ export default function Profile({ id }: { id?: string }) {
             >
               <div className="flex items-center gap-3">
                 <Package size={18} strokeWidth={activeTab === 'orders' ? 2.5 : 1.5} />
-                <span className="text-sm font-bold">My Orders</span>
+                <span className="text-sm font-bold">{isBn ? 'আমার অর্ডার' : 'My orders'}</span>
               </div>
               <ChevronRight size={14} />
             </button>
@@ -126,7 +129,7 @@ export default function Profile({ id }: { id?: string }) {
             >
               <div className="flex items-center gap-3">
                 <Heart size={18} strokeWidth={activeTab === 'wishlist' ? 2.5 : 1.5} />
-                <span className="text-sm font-bold">Wishlist</span>
+                <span className="text-sm font-bold">{isBn ? 'উইশলিস্ট' : 'Wishlist'}</span>
               </div>
               <ChevronRight size={14} />
             </button>
@@ -137,7 +140,7 @@ export default function Profile({ id }: { id?: string }) {
             >
               <div className="flex items-center gap-3">
                 <UserIcon size={18} strokeWidth={activeTab === 'profile' ? 2.5 : 1.5} />
-                <span className="text-sm font-bold">Profile Details</span>
+                <span className="text-sm font-bold">{isBn ? 'প্রোফাইল' : 'Profile'}</span>
               </div>
               <ChevronRight size={14} />
             </button>
@@ -148,7 +151,7 @@ export default function Profile({ id }: { id?: string }) {
                 className="w-full flex items-center gap-3 p-4 rounded-2xl text-red-500 border border-red-100 hover:bg-red-50 transition-all mt-8"
               >
                 <LogOut size={20} />
-                <span className="font-medium">Sign Out</span>
+                <span className="font-medium">{isBn ? 'সাইন আউট' : 'Sign out'}</span>
               </button>
             ) : (
               <button 
@@ -156,7 +159,7 @@ export default function Profile({ id }: { id?: string }) {
                 className="w-full flex items-center gap-3 p-4 rounded-2xl text-brand-primary border border-brand-border hover:bg-brand-cream transition-all mt-8"
               >
                 <UserIcon size={20} />
-                <span className="font-medium">Sign In to Sync</span>
+                <span className="font-medium">{isBn ? 'সাইন ইন করুন' : 'Sign in'}</span>
               </button>
             )}
           </aside>
@@ -167,8 +170,8 @@ export default function Profile({ id }: { id?: string }) {
               <div className="mb-8 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-5 text-green-800">
                 <CheckCircle2 size={24} className="mt-0.5 shrink-0" />
                 <div>
-                  <p className="font-bold">Your order is complete.</p>
-                  <p className="text-sm">Tracking number: {orderNotice.trackingNumber}. You can follow the order condition below.</p>
+                  <p className="font-bold">{isBn ? 'আপনার অর্ডার সম্পন্ন হয়েছে।' : 'Your order is placed.'}</p>
+                  <p className="text-sm">{isBn ? 'ট্র্যাকিং নম্বর' : 'Tracking number'}: {orderNotice.trackingNumber}</p>
                 </div>
               </div>
             )}
@@ -181,22 +184,22 @@ export default function Profile({ id }: { id?: string }) {
                   exit={{ opacity: 0, x: -20 }}
                   className="space-y-6"
                 >
-                  <h2 className="text-3xl font-serif text-brand-olive mb-8">Order History</h2>
+                  <h2 className="text-3xl font-bold text-brand-ink mb-8">{isBn ? 'অর্ডারের ইতিহাস' : 'Order history'}</h2>
                   {orders.length > 0 ? (
                     orders.map(order => (
                       <div key={order.id} className="bg-white p-8 rounded-[32px] shadow-sm border border-brand-sand flex flex-col md:flex-row gap-8">
                         <div className="flex-grow">
                           <div className="flex flex-wrap gap-4 mb-4">
                             <span className="px-4 py-1 bg-brand-sand/50 text-brand-olive text-[10px] font-bold uppercase tracking-widest rounded-full">
-                              Order #{order.id.substring(0, 8)}
+                              {isBn ? 'অর্ডার' : 'Order'} #{order.id.substring(0, 8)}
                             </span>
                             <span className={`px-4 py-1 text-[10px] font-bold uppercase tracking-widest rounded-full ${order.status === 'delivered' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
                               {order.status}
                             </span>
                           </div>
-                          <p className="text-sm text-neutral-400 mb-2">Placed on {new Date(order.createdAt).toLocaleDateString()}</p>
+                          <p className="text-sm text-neutral-400 mb-2">{isBn ? 'তারিখ' : 'Placed'}: {new Date(order.createdAt).toLocaleDateString(isBn ? 'bn-BD' : 'en-GB')}</p>
                           {order.trackingNumber && (
-                            <p className="text-sm font-bold text-brand-olive mb-4">Tracking: {order.trackingNumber}</p>
+                            <p className="text-sm font-bold text-brand-olive mb-4">{isBn ? 'ট্র্যাকিং' : 'Tracking'}: {order.trackingNumber}</p>
                           )}
                           <div className="flex gap-2">
                              {order.items.map((item, idx) => (
@@ -207,11 +210,11 @@ export default function Profile({ id }: { id?: string }) {
                           </div>
                           <div className="mt-6 grid grid-cols-2 md:grid-cols-5 gap-2">
                             {(order.timeline || [
-                              { label: 'Order placed', complete: true },
-                              { label: 'Payment review', complete: order.paymentStatus === 'paid' || order.paymentMethod === 'cash-on-delivery' },
-                              { label: 'Processing', complete: ['processing', 'shipped', 'delivered'].includes(order.status) },
-                              { label: 'Shipped', complete: ['shipped', 'delivered'].includes(order.status) },
-                              { label: 'Delivered', complete: order.status === 'delivered' },
+                              { label: isBn ? 'অর্ডার হয়েছে' : 'Order placed', complete: true },
+                              { label: isBn ? 'পেমেন্ট যাচাই' : 'Payment review', complete: order.paymentStatus === 'paid' || order.paymentMethod === 'cash-on-delivery' },
+                              { label: isBn ? 'প্রস্তুত হচ্ছে' : 'Processing', complete: ['processing', 'shipped', 'delivered'].includes(order.status) },
+                              { label: isBn ? 'পাঠানো হয়েছে' : 'Shipped', complete: ['shipped', 'delivered'].includes(order.status) },
+                              { label: isBn ? 'পৌঁছেছে' : 'Delivered', complete: order.status === 'delivered' },
                             ]).map((step, idx) => (
                               <div key={`${order.id}-${idx}`} className="flex items-center gap-2">
                                 <span className={`h-3 w-3 rounded-full ${step.complete ? 'bg-brand-primary' : 'bg-slate-200'}`} />
@@ -224,19 +227,19 @@ export default function Profile({ id }: { id?: string }) {
                            <div>
                              <div className="text-2xl font-serif text-brand-olive">{formatTk(order.totalAmount)}</div>
                              <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                               {order.paymentMethod === 'bkash' ? 'bKash' : 'Cash on Delivery'}
+                               {order.paymentMethod === 'bkash' ? 'bKash' : (isBn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on delivery')}
                              </p>
                              <p className="mt-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                               Payment: {order.paymentStatus || 'pending'}
+                               {isBn ? 'পেমেন্ট' : 'Payment'}: {order.paymentStatus || 'pending'}
                              </p>
                            </div>
-                           <button className="text-xs text-brand-clay font-bold underline hover:text-brand-olive transition-colors mt-4">Order Details</button>
+                           <button className="text-xs text-brand-clay font-bold underline hover:text-brand-olive transition-colors mt-4">{isBn ? 'বিস্তারিত' : 'Details'}</button>
                         </div>
                       </div>
                     ))
                   ) : (
                     <div className="text-center py-20 bg-white rounded-[40px] border-2 border-dashed border-brand-sand italic text-neutral-400">
-                      You haven't placed any orders yet.
+                      {isBn ? 'এখনো কোনো অর্ডার নেই।' : 'You have no orders yet.'}
                     </div>
                   )}
                 </motion.div>
@@ -249,7 +252,7 @@ export default function Profile({ id }: { id?: string }) {
                    animate={{ opacity: 1, x: 0 }}
                    exit={{ opacity: 0, x: -20 }}
                 >
-                  <h2 className="text-3xl font-serif text-brand-olive mb-8">My Wishlist</h2>
+                  <h2 className="text-3xl font-bold text-brand-ink mb-8">{isBn ? 'আমার উইশলিস্ট' : 'My wishlist'}</h2>
                   {wishlistProducts.length > 0 ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                       {wishlistProducts.map(product => (
@@ -258,7 +261,7 @@ export default function Profile({ id }: { id?: string }) {
                     </div>
                   ) : (
                     <div className="text-center py-20 bg-white rounded-[40px] border-2 border-dashed border-brand-sand italic text-neutral-400">
-                      Your wishlist is empty. Start saving your favorite crafts!
+                      {isBn ? 'উইশলিস্ট খালি। পছন্দের পণ্য সংরক্ষণ করুন।' : 'Your wishlist is empty. Save products you like.'}
                     </div>
                   )}
                 </motion.div>
@@ -272,25 +275,25 @@ export default function Profile({ id }: { id?: string }) {
                    exit={{ opacity: 0, x: -20 }}
                    className="space-y-8"
                 >
-                  <h2 className="text-3xl font-serif text-brand-olive mb-8">Profile Details</h2>
+                  <h2 className="text-3xl font-bold text-brand-ink mb-8">{isBn ? 'প্রোফাইল' : 'Profile'}</h2>
                   <div className="bg-white p-8 rounded-[40px] shadow-sm border border-brand-sand grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
-                      <label className="block text-[10px] text-neutral-400 font-bold uppercase tracking-[0.2em] mb-2">Display Name</label>
+                      <label className="block text-[10px] text-neutral-400 font-bold uppercase tracking-[0.2em] mb-2">{isBn ? 'নাম' : 'Name'}</label>
                       <p className="text-lg text-brand-olive">{user?.displayName}</p>
                     </div>
                     <div>
-                      <label className="block text-[10px] text-neutral-400 font-bold uppercase tracking-[0.2em] mb-2">Email Address</label>
+                      <label className="block text-[10px] text-neutral-400 font-bold uppercase tracking-[0.2em] mb-2">{isBn ? 'ইমেইল' : 'Email'}</label>
                       <p className="text-lg text-brand-olive">{user?.email}</p>
                     </div>
                     <div>
-                      <label className="block text-[10px] text-neutral-400 font-bold uppercase tracking-[0.2em] mb-2">Loyalty Points</label>
+                      <label className="block text-[10px] text-neutral-400 font-bold uppercase tracking-[0.2em] mb-2">{isBn ? 'পয়েন্ট' : 'Points'}</label>
                       <div className="flex items-center gap-2">
                         <span className="text-2xl font-serif text-brand-clay">{profile?.loyaltyPoints || 0}</span>
-                        <span className="text-xs text-neutral-500">Points available</span>
+                        <span className="text-xs text-neutral-500">{isBn ? 'বিদ্যমান পয়েন্ট' : 'points'}</span>
                       </div>
                     </div>
                     <div>
-                      <label className="block text-[10px] text-neutral-400 font-bold uppercase tracking-[0.2em] mb-2">Member Since</label>
+                      <label className="block text-[10px] text-neutral-400 font-bold uppercase tracking-[0.2em] mb-2">{isBn ? 'সদস্য হয়েছেন' : 'Member since'}</label>
                       <p className="text-lg text-brand-olive">{new Date(profile?.createdAt || 0).toLocaleDateString()}</p>
                     </div>
                   </div>

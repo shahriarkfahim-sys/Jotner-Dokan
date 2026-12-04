@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { formatPrice } from '../lib/money';
+import { useLang } from '../lib/i18n';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, ShoppingCart, BarChart2, Star } from 'lucide-react';
 import { Product } from '../types';
@@ -9,9 +11,12 @@ import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { doc, setDoc, deleteDoc, getDoc } from 'firebase/firestore';
 
 const SIZE_OPTIONS = ['Standard', 'Small', 'Medium', 'Large'];
+const SIZE_LABEL_BN: Record<string,string> = { Standard: 'স্ট্যান্ডার্ড', Small: 'ছোট', Medium: 'মাঝারি', Large: 'বড়' };
 
 export default function ProductCard({ product }: { product: Product, key?: React.Key }) {
   const { addToCart } = useCart();
+  const { lang } = useLang();
+  const isBn = lang === 'bn';
   const navigate = useNavigate();
   const { user } = useAuth();
   const { addToCompare } = useCompare();
@@ -24,7 +29,7 @@ export default function ProductCard({ product }: { product: Product, key?: React
     async function load() {
       try {
         if (product.artisanId === 'jotner_collective') {
-          setArtisanName('Jotner Dokan Collective');
+          setArtisanName(lang === 'bn' ? 'যত্নের দোকান সংগ্রহ' : 'Jotner Dokan Collective');
           return;
         }
 
@@ -84,11 +89,6 @@ export default function ProductCard({ product }: { product: Product, key?: React
             referrerPolicy="no-referrer"
           />
           <div className="absolute top-4 left-4">
-             {product.stock > 0 && product.rating >= 4.5 && (
-               <span className="bg-white/90 backdrop-blur px-2 py-1 rounded text-[10px] font-bold uppercase tracking-tight shadow-sm text-slate-900">
-                 Best Seller
-               </span>
-             )}
           </div>
           <div className="absolute top-4 right-4 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
             <button 
@@ -112,24 +112,26 @@ export default function ProductCard({ product }: { product: Product, key?: React
       <div className="flex justify-between items-start">
         <div className="flex flex-col">
           <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">
-            {artisanName || product.category || 'ARTISAN'}
+            {artisanName || product.category}
           </span>
           <Link to={`/product/${product.id}`}>
             <h3 className="font-medium text-slate-900 group-hover:text-brand-primary transition-colors line-clamp-1">{product.name}</h3>
           </Link>
         </div>
-        <span className="font-bold text-slate-900">${product.price}</span>
+        <span className="font-bold text-slate-900">{formatPrice(product.price)}</span>
       </div>
       
-      <div className="mt-2 flex items-center gap-1">
-        <div className="flex text-amber-400">
-          <Star size={12} fill="currentColor" />
+      {product.reviewCount > 0 && (
+        <div className="mt-2 flex items-center gap-1">
+          <div className="flex text-amber-400">
+            <Star size={12} fill="currentColor" />
+          </div>
+          <span className="text-[10px] font-bold text-slate-400">{product.rating.toFixed(1)} ({product.reviewCount})</span>
         </div>
-        <span className="text-[10px] font-bold text-slate-400">({product.reviewCount || 0} reviews)</span>
-      </div>
+      )}
       
       <div className="mt-4 grid grid-cols-[1fr_72px] gap-2">
-        <label className="sr-only" htmlFor={`size-${product.id}`}>Size</label>
+        <label className="sr-only" htmlFor={`size-${product.id}`}>{isBn ? 'সাইজ' : 'Size'}</label>
         <select
           id={`size-${product.id}`}
           value={size}
@@ -137,10 +139,10 @@ export default function ProductCard({ product }: { product: Product, key?: React
           className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold uppercase tracking-widest text-slate-500 outline-none focus:border-brand-primary"
         >
           {SIZE_OPTIONS.map(option => (
-            <option key={option}>{option}</option>
+            <option key={option} value={option}>{isBn ? SIZE_LABEL_BN[option] : option}</option>
           ))}
         </select>
-        <label className="sr-only" htmlFor={`qty-${product.id}`}>Quantity</label>
+        <label className="sr-only" htmlFor={`qty-${product.id}`}>{isBn ? 'পরিমাণ' : 'Quantity'}</label>
         <input
           id={`qty-${product.id}`}
           type="number"
@@ -160,7 +162,7 @@ export default function ProductCard({ product }: { product: Product, key?: React
         }}
         className="mt-2 w-full bg-white border border-slate-200 text-slate-600 py-2.5 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-brand-primary hover:text-white hover:border-brand-primary transition-all active:scale-95"
       >
-        Add to Bag
+        {isBn ? 'কার্টে যোগ করুন' : 'Add to cart'}
       </button>
     </div>
   );

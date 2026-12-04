@@ -4,16 +4,16 @@ import { useLang } from '../lib/i18n';
 
 const pillars = [
   {
-    bn: { title: 'স্বীকৃত দক্ষতা', body: 'প্রতিটি পণ্য শিল্পীর হাতের কাজ। আমরা তাঁদের দক্ষতাকে বাজারের মূল্য দিই, দয়ার জায়গা নয়।' },
-    en: { title: 'Skill, valued fairly', body: 'Every product is the work of an artisan. We price their skill as craft, not as charity.' },
+    bn: { title: 'স্বীকৃত দক্ষতা', body: 'প্রতিটি পণ্য শিল্পীর হাতের কাজ। আমাদের লক্ষ্য তাঁদের দক্ষতাকে বাজারের মূল্য দেওয়া, দয়ার জায়গায় নয়।' },
+    en: { title: 'Skill, valued fairly', body: 'Every product is the work of an artisan. Our aim is to price their skill as craft, not as charity.' },
   },
   {
-    bn: { title: 'টেকসই আয়', body: 'একবার কেনা হলে আয় হয় বারবার। ক্রেতার প্রতিটি অর্ডার শিল্পীর নিয়মিত আয়ের উৎস।' },
-    en: { title: 'Income that lasts', body: 'Each order is a repeat source of income for the artisan, not a one-time gesture.' },
+    bn: { title: 'টেকসই আয়', body: 'আমাদের লক্ষ্য প্রতিটি অর্ডার যেন শিল্পীর নিয়মিত আয়ের অংশ হয়, এককালীন সহায়তা নয়।' },
+    en: { title: 'Income that lasts', body: 'We aim for each order to be part of a maker’s regular income, not a one-time gesture.' },
   },
   {
-    bn: { title: 'মূলধারায় প্রবেশ', body: 'আমরা পণ্যকে এমন মানের করি যাতে তা যেকোনো ঘরে সগর্বে স্থান পায়, বিশেষ কোনো ছাড়ের খাতিরে নয়।' },
-    en: { title: 'Into the mainstream', body: 'We hold products to a standard that earns a place in any home, not a discount.' },
+    bn: { title: 'মূলধারায় প্রবেশ', body: 'আমরা চাই পণ্য এমন মানের হোক যাতে তা যেকোনো ঘরে স্থান পায়, বিশেষ ছাড়ের কারণে নয়।' },
+    en: { title: 'Into the mainstream', body: 'We aim to hold products to a standard that earns a place in any home, not a discount.' },
   },
 ];
 

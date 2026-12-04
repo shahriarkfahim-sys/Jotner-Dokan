@@ -46,7 +46,7 @@ service cloud.firestore {
              data.keys().size() == 7 && // uid, email, role, createdAt, displayName, photoURL, loyaltyPoints
              data.uid == request.auth.uid &&
              data.email is string &&
-             data.role in ['customer', 'artisan', 'admin'] &&
+             data.role == 'customer' &&
              data.createdAt == request.time;
     }
 

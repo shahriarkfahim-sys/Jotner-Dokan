@@ -10,7 +10,6 @@ const ARTISANS = [
     avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200',
     location: 'Portland, OR',
     specialties: ['Ceramics', 'Glazing'],
-    disabilityInfo: 'Mobility Challenge',
   },
   {
     id: 'artisan_2',
@@ -20,7 +19,6 @@ const ARTISANS = [
     avatarUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200',
     location: 'Austin, TX',
     specialties: ['Textiles', 'Weaving'],
-    disabilityInfo: 'Visually Impaired',
   },
   {
     id: 'artisan_3',
@@ -30,7 +28,6 @@ const ARTISANS = [
     avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200',
     location: 'Denver, CO',
     specialties: ['Jewelry', 'Wire Wrapping'],
-    disabilityInfo: 'Neurodivergent',
   }
 ];
 
@@ -97,7 +94,6 @@ export async function seedDemoData() {
         avatarUrl: a.avatarUrl,
         location: a.location,
         specialties: a.specialties,
-        disabilityInfo: a.disabilityInfo,
         createdAt: Date.now()
       });
       artisanIds.push(docRef.id);
@@ -116,8 +112,8 @@ export async function seedDemoData() {
         images: [p.image],
         artisanId: artisanId,
         stock: Math.floor(Math.random() * 20) + 5,
-        rating: Number((4.5 + Math.random() * 0.5).toFixed(1)),
-        reviewCount: Math.floor(Math.random() * 200) + 50,
+        rating: 0,
+        reviewCount: 0,
         createdAt: Date.now(),
         isFeatured: Math.random() > 0.7,
         tags: [p.category.toLowerCase(), 'handmade', 'artisan']

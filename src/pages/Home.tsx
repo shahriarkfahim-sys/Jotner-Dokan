@@ -115,35 +115,6 @@ export default function Home({ id }: { id?: string }) {
         </div>
       </section>
 
-      {/* Impact */}
-      <section className="py-24 bg-brand-ink text-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl md:text-5xl font-bold mb-14">
-            {isBn ? 'এক নজরে আমাদের কাজ' : 'Our work at a glance'}
-          </h2>
-          <div className="grid md:grid-cols-3 gap-10">
-            <div>
-              <p className="text-4xl font-bold text-brand-accent">40</p>
-              <p className="text-xs font-bold uppercase tracking-widest text-white/60 mt-2">
-                {isBn ? '২০২৫ সালে প্রতিবন্ধী ব্যক্তি ও পরিবার' : 'Persons with disabilities and families in 2025'}
-              </p>
-            </div>
-            <div>
-              <p className="text-4xl font-bold text-brand-accent">5M</p>
-              <p className="text-xs font-bold uppercase tracking-widest text-white/60 mt-2">
-                {isBn ? 'বাংলাদেশে প্রতিবন্ধী মানুষ' : 'People with disabilities in Bangladesh'}
-              </p>
-            </div>
-            <div>
-              <p className="text-4xl font-bold text-brand-accent">B2C + B2B</p>
-              <p className="text-xs font-bold uppercase tracking-widest text-white/60 mt-2">
-                {isBn ? 'বাজার, অনুষ্ঠান ও অংশীদারিত্ব' : 'Marketplace, events and partnerships'}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Closing call to action: the single place the full mission is explained */}
       <section className="py-20 bg-brand-bg">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">

@@ -1,9 +1,13 @@
 import { useState } from 'react';
+import { useLang } from '../lib/i18n';
+import { formatPrice } from '../lib/money';
 import { Product } from '../types';
 import { X, ArrowRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 export default function ComparisonTool({ products, onClose }: { products: Product[], onClose: () => void }) {
+  const { lang } = useLang();
+  const isBn = lang === 'bn';
   if (products.length === 0) return null;
 
   return (
@@ -19,7 +23,7 @@ export default function ComparisonTool({ products, onClose }: { products: Produc
         </button>
 
         <h3 className="text-2xl font-serif mb-8 flex items-center gap-2">
-          <span>Compare Crafts</span>
+          <span>{isBn ? 'তুলনা করুন' : 'Compare'}</span>
           <span className="text-xs bg-brand-clay px-2 py-1 rounded-full">{products.length} selected</span>
         </h3>
 
@@ -31,18 +35,18 @@ export default function ComparisonTool({ products, onClose }: { products: Produc
                 </div>
                 <div>
                    <h4 className="font-serif text-lg">{product.name}</h4>
-                   <p className="text-brand-sand font-bold">${product.price}</p>
+                   <p className="text-brand-sand font-bold">{formatPrice(product.price)}</p>
                 </div>
                 <div className="text-xs text-brand-cream/60 leading-relaxed line-clamp-3">
                    {product.description}
                 </div>
                 <div className="pt-4 border-t border-white/10 space-y-2">
                    <div className="flex justify-between text-[10px] uppercase tracking-widest text-brand-sand">
-                      <span>Rating</span>
+                      <span>{isBn ? 'রেটিং' : 'Rating'}</span>
                       <span>{product.rating}/5</span>
                    </div>
                    <div className="flex justify-between text-[10px] uppercase tracking-widest text-brand-sand">
-                      <span>Availability</span>
+                      <span>{isBn ? 'স্টক' : 'Stock'}</span>
                       <span className={product.stock > 0 ? 'text-green-400' : 'text-red-400'}>{product.stock > 0 ? 'In Stock' : 'Out of Stock'}</span>
                    </div>
                 </div>

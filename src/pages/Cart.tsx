@@ -1,4 +1,5 @@
 import { useCart } from '../context/CartContext';
+import { useLang } from '../lib/i18n';
 import { Link } from 'react-router-dom';
 import { Plus, Minus, ShoppingBag } from 'lucide-react';
 import { motion } from 'motion/react';
@@ -7,9 +8,11 @@ import { useAuth } from '../context/AuthContext';
 const SIZE_OPTIONS = ['Standard', 'Small', 'Medium', 'Large'];
 const SHIPPING_FEE = 100;
 const VAT_RATE = 0.1;
-const formatTk = (amount: number) => `Tk ${amount.toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const formatTk = (amount: number) => `৳${amount.toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function Cart({ id }: { id?: string }) {
+  const { lang } = useLang();
+  const isBn = lang === 'bn';
   const { items, total, removeFromCart, updateQuantity, updateSize, itemCount } = useCart();
   const { user, signIn } = useAuth();
   const vat = total * VAT_RATE;
@@ -23,11 +26,11 @@ export default function Cart({ id }: { id?: string }) {
             <div className="w-20 h-20 bg-brand-sand rounded-full flex items-center justify-center mx-auto mb-6 text-brand-olive">
               <ShoppingBag size={40} />
             </div>
-            <h2 className="text-3xl font-serif text-brand-olive mb-4">Your bag is empty</h2>
+            <h2 className="text-3xl font-bold text-brand-ink mb-4">{isBn ? 'আপনার কার্ট খালি' : 'Your cart is empty'}</h2>
             <p className="text-neutral-500 mb-8 leading-relaxed">
               Looks like you haven't added any beautiful handmade crafts to your collection yet.
             </p>
-            <Link to="/shop" className="btn-olive block py-4">Explore the Collection</Link>
+            <Link to="/shop" className="block rounded-full bg-brand-primary py-4 text-center text-sm font-bold text-white">{isBn ? 'পণ্য দেখুন' : 'Shop the collection'}</Link>
           </div>
         </div>
       </div>
@@ -38,16 +41,16 @@ export default function Cart({ id }: { id?: string }) {
     <div id={id} className="pt-28 pb-20 bg-white min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-sm text-neutral-400 mb-16">
-          <Link to="/" className="hover:text-brand-primary">Home</Link>
+          <Link to="/" className="hover:text-brand-primary">{isBn ? 'হোম' : 'Home'}</Link>
           <span className="mx-2">/</span>
-          <span className="font-bold text-slate-900">Shopping Bag</span>
+          <span className="font-bold text-slate-900">{isBn ? 'কার্ট' : 'Cart'}</span>
         </div>
         
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-10">
           {/* Items List */}
           <div>
             <div className="flex items-center justify-between border-b border-slate-200 pb-5 mb-6">
-              <h1 className="text-2xl font-black uppercase tracking-tight text-slate-950">My Bag <span className="font-medium">({itemCount} items)</span></h1>
+              <h1 className="text-2xl font-black uppercase tracking-tight text-slate-950">{isBn ? 'আমার কার্ট' : 'My cart'} <span className="font-medium">({itemCount} {isBn ? 'টি' : 'items'})</span></h1>
               {!user && (
                 <button onClick={signIn} className="text-lg underline underline-offset-4 text-slate-950 hover:text-brand-primary">
                   Sign In
@@ -70,9 +73,9 @@ export default function Cart({ id }: { id?: string }) {
                 
                 <div>
                   <h3 className="text-xl font-bold text-slate-950 mb-4">{item.name}</h3>
-                  <p className="text-sm text-slate-700 mb-5">In Stock</p>
+                  <p className="text-sm text-slate-700 mb-5">{isBn ? 'স্টকে আছে' : 'In stock'}</p>
                   
-                  <label className="block text-sm font-bold text-slate-900 mb-2">Size</label>
+                  <label className="block text-sm font-bold text-slate-900 mb-2">{isBn ? 'সাইজ' : 'Size'}</label>
                   <select
                     value={item.size}
                     onChange={(e) => updateSize(item.cartKey, e.target.value)}
@@ -83,7 +86,7 @@ export default function Cart({ id }: { id?: string }) {
                     ))}
                   </select>
 
-                  <label className="block text-sm font-bold text-slate-900 mb-2">Quantity</label>
+                  <label className="block text-sm font-bold text-slate-900 mb-2">{isBn ? 'পরিমাণ' : 'Quantity'}</label>
                   <div className="flex items-center gap-4">
                     <div className="flex h-12 w-44 items-center justify-between border border-slate-300 px-3">
                       <button 
@@ -128,26 +131,26 @@ export default function Cart({ id }: { id?: string }) {
               <Link to="/checkout" className="block w-full bg-black py-4 text-center text-sm font-black uppercase tracking-widest text-white hover:bg-brand-secondary transition-colors">
                 Checkout
               </Link>
-              <h2 className="text-2xl font-black uppercase tracking-tight text-slate-950 mt-8 mb-6">Order Summary</h2>
+              <h2 className="text-2xl font-bold text-slate-950 mt-8 mb-6">{isBn ? 'অর্ডারের সারসংক্ষেপ' : 'Order summary'}</h2>
               
               <div className="space-y-4 mb-8">
                 <div className="border border-dashed border-slate-300 px-4 py-5 text-slate-500 font-medium">
                   Apply Points/Credits/Gift Card
                 </div>
                 <div className="flex justify-between text-slate-950 font-medium">
-                  <span>Subtotal</span>
+                  <span>{isBn ? 'মোট পণ্যের দাম' : 'Subtotal'}</span>
                   <span>{formatTk(total)}</span>
                 </div>
                 <div className="flex justify-between gap-6 text-slate-950 font-medium">
-                  <span>Shipping (Standard: 3-4 days inside Dhaka and 4-7 days outside Dhaka)</span>
+                  <span>{isBn ? 'ডেলিভারি চার্জ' : 'Delivery charge'}</span>
                   <span>{formatTk(SHIPPING_FEE)}</span>
                 </div>
                 <div className="flex justify-between text-slate-950 font-medium">
-                  <span>VAT</span>
+                  <span>{isBn ? 'ভ্যাট' : 'VAT'}</span>
                   <span>{formatTk(vat)}</span>
                 </div>
                 <div className="pt-5 border-t border-slate-200 flex justify-between text-xl font-black text-slate-950">
-                  <span>Total</span>
+                  <span>{isBn ? 'সর্বমোট' : 'Total'}</span>
                   <span>{formatTk(grandTotal)}</span>
                 </div>
               </div>

@@ -1,11 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { collection, getDocs } from 'firebase/firestore';
 import { ArtisanProfile } from '../types';
 import { motion } from 'motion/react';
-import { Quote } from 'lucide-react';
+import { useLang } from '../lib/i18n';
 
 export default function ArtisanStories({ id }: { id?: string }) {
+  const { lang } = useLang();
+  const isBn = lang === 'bn';
   const [artisans, setArtisans] = useState<ArtisanProfile[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,64 +26,65 @@ export default function ArtisanStories({ id }: { id?: string }) {
   }, []);
 
   return (
-    <div id={id} className="pt-32 pb-20 bg-brand-cream min-h-screen">
+    <div id={id} className="pt-12 pb-24 bg-brand-bg min-h-screen">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <header className="text-center mb-24 max-w-3xl mx-auto">
-          <h1 className="text-6xl font-serif text-brand-olive mb-6">Our <span className="serif-italic text-brand-clay pr-2">Voices</span></h1>
-          <p className="text-xl text-neutral-600 leading-relaxed">
-            Every craft in our collection is a chapter in a much larger story. Meet the resilient hands behind the beauty, and discover the journeys that inspire us every day.
+        <header className="max-w-3xl mx-auto text-center mb-20">
+          <h1 className="text-5xl md:text-6xl font-bold text-brand-ink mb-6">
+            {isBn ? 'শিল্পীদের গল্প' : 'Artisan stories'}
+          </h1>
+          <p className="text-lg text-brand-muted leading-relaxed">
+            {isBn
+              ? 'প্রতিটি পণ্যের পেছনে একজন মানুষ আছেন। তাঁদের গল্প তাঁদের অনুমতি নিয়েই প্রকাশ করা হয়।'
+              : 'Behind every product is a person. Their stories are published only with their permission.'}
           </p>
         </header>
 
         {loading ? (
-          <div className="space-y-24">
-            {[1,2].map(i => (
-              <div key={i} className="animate-pulse bg-white/50 h-96 rounded-[64px]"></div>
+          <div className="space-y-16">
+            {[1, 2].map(i => (
+              <div key={i} className="animate-pulse bg-white/60 h-96 rounded-3xl" />
             ))}
           </div>
+        ) : artisans.length === 0 ? (
+          <p className="text-center text-brand-muted py-20">
+            {isBn ? 'শীঘ্রই শিল্পীদের গল্প যুক্ত হবে।' : 'Artisan stories will be added soon.'}
+          </p>
         ) : (
-          <div className="space-y-32">
+          <div className="space-y-24">
             {artisans.map((artisan, idx) => (
-              <motion.section 
+              <motion.section
                 key={artisan.id}
-                initial={{ opacity: 0, y: 50 }}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className={`flex flex-col ${idx % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'} gap-16 items-center`}
+                className={`flex flex-col ${idx % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'} gap-12 items-center`}
               >
-                <div className="md:w-1/2 relative">
-                  <div className="aspect-[4/5] rounded-[64px] overflow-hidden shadow-2xl rotate-2 hover:rotate-0 transition-transform bg-brand-sand">
-                    <img src={artisan.avatarUrl} alt={artisan.name} className="w-full h-full object-cover" />
-                  </div>
-                  <div className="absolute -bottom-10 -right-10 bg-brand-clay text-white px-8 py-4 rounded-full font-serif text-xl shadow-lg z-10">
-                    {artisan.location}
+                <div className="md:w-1/2">
+                  <div className="aspect-[4/5] rounded-3xl overflow-hidden bg-brand-sand">
+                    {artisan.avatarUrl && <img src={artisan.avatarUrl} alt={artisan.name} className="w-full h-full object-cover" />}
                   </div>
                 </div>
-                
-                <div className="md:w-1/2 space-y-8">
-                  <span className="text-brand-clay font-bold uppercase tracking-[0.3em] text-xs">Featured Artisan</span>
-                  <h2 className="text-5xl font-serif text-brand-olive">{artisan.name}</h2>
-                  
-                  <div className="relative">
-                    <Quote className="absolute -top-10 -left-10 text-brand-sand w-20 h-20 opacity-30 pointer-events-none" />
-                    <p className="text-2xl font-serif text-brand-olive/80 leading-relaxed italic z-10 relative">
-                      "{artisan.bio}"
-                    </p>
-                  </div>
 
-                  <div className="space-y-4 text-neutral-600 leading-relaxed">
+                <div className="md:w-1/2 space-y-6">
+                  <p className="text-xs font-bold uppercase tracking-widest text-brand-accent">
+                    {isBn ? 'শিল্পী' : 'Artisan'}{artisan.location ? ` · ${artisan.location}` : ''}
+                  </p>
+                  <h2 className="text-4xl font-bold text-brand-ink">{artisan.name}</h2>
+                  {artisan.bio && <p className="text-xl text-brand-ink/80 leading-relaxed">{artisan.bio}</p>}
+                  <div className="space-y-4 text-brand-muted leading-relaxed">
                     {artisan.story.split('\n').map((paragraph, i) => (
                       <p key={i}>{paragraph}</p>
                     ))}
                   </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {artisan.specialties.map(spec => (
-                      <span key={spec} className="px-5 py-2 bg-white border border-brand-sand rounded-full text-xs font-bold uppercase tracking-widest text-brand-olive">
-                        {spec}
-                      </span>
-                    ))}
-                  </div>
+                  {artisan.specialties?.length > 0 && (
+                    <div className="flex flex-wrap gap-2">
+                      {artisan.specialties.map(spec => (
+                        <span key={spec} className="px-4 py-1.5 bg-white border border-brand-border rounded-full text-xs font-bold text-brand-ink">
+                          {spec}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </motion.section>
             ))}

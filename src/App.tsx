@@ -20,9 +20,12 @@ import Wishlist from './pages/Wishlist';
 import Admin from './pages/Admin';
 import Checkout from './pages/Checkout';
 import ComparisonOverlay from './components/ComparisonOverlay';
+import WhyJotner from './pages/WhyJotner';
+import { LanguageProvider } from './lib/i18n';
 
 export default function App() {
   return (
+    <LanguageProvider>
     <AuthProvider>
       <CartProvider>
         <ComparisonProvider>
@@ -38,6 +41,7 @@ export default function App() {
                   <Route path="/our-story" element={<OurStory id="our-story-page" />} />
                   <Route path="/voices" element={<ArtisanStories id="stories-page" />} />
                   <Route path="/artisan-stories" element={<ArtisanStories id="stories-page" />} />
+                  <Route path="/why" element={<WhyJotner id="why-page" />} />
                   <Route path="/profile" element={<Profile id="profile-page" />} />
                   <Route path="/cart" element={<Cart id="cart-page" />} />
                   <Route path="/wishlist" element={<Wishlist id="wishlist-page" />} />
@@ -52,5 +56,6 @@ export default function App() {
         </ComparisonProvider>
       </CartProvider>
     </AuthProvider>
+    </LanguageProvider>
   );
 }

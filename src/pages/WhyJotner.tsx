@@ -1,0 +1,73 @@
+import { motion } from 'motion/react';
+import { Link } from 'react-router-dom';
+import { useLang } from '../lib/i18n';
+
+const pillars = [
+  {
+    bn: { title: 'স্বীকৃত দক্ষতা', body: 'প্রতিটি পণ্য শিল্পীর হাতের কাজ। আমরা তাঁদের দক্ষতাকে বাজারের মূল্য দিই, দয়ার জায়গা নয়।' },
+    en: { title: 'Skill, valued fairly', body: 'Every product is the work of an artisan. We price their skill as craft, not as charity.' },
+  },
+  {
+    bn: { title: 'টেকসই আয়', body: 'একবার কেনা হলে আয় হয় বারবার। ক্রেতার প্রতিটি অর্ডার শিল্পীর নিয়মিত আয়ের উৎস।' },
+    en: { title: 'Income that lasts', body: 'Each order is a repeat source of income for the artisan, not a one-time gesture.' },
+  },
+  {
+    bn: { title: 'মূলধারায় প্রবেশ', body: 'আমরা পণ্যকে এমন মানের করি যাতে তা যেকোনো ঘরে সগর্বে স্থান পায়, বিশেষ কোনো ছাড়ের খাতিরে নয়।' },
+    en: { title: 'Into the mainstream', body: 'We hold products to a standard that earns a place in any home, not a discount.' },
+  },
+];
+
+export default function WhyJotner({ id }: { id?: string }) {
+  const { lang, t } = useLang();
+  const isBn = lang === 'bn';
+
+  return (
+    <div id={id} className="bg-brand-bg min-h-screen">
+      <section className="py-24">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-xs font-bold uppercase tracking-[0.25em] text-brand-accent mb-4"
+          >
+            {t('nav_why')}
+          </motion.p>
+          <h1 className="text-4xl md:text-6xl font-bold text-brand-ink leading-tight mb-8">
+            {isBn ? 'দয়া নয়, সমান সুযোগ' : 'Not charity. Equal opportunity.'}
+          </h1>
+          <p className="text-lg text-brand-muted leading-relaxed max-w-2xl mb-16">
+            {isBn
+              ? 'যত্নের দোকান একটি সামাজিক উদ্যোগ। আমরা প্রতিবন্ধী শিল্পীদের তৈরি পণ্য একটি সত্যিকারের বাজারে আনি, যেখানে মান, নকশা আর দাম সবই প্রতিযোগিতার সমান মানদণ্ডে বিচার হয়।'
+              : 'Jotner Dokan is a social enterprise. We bring products made by artisans with disabilities into a real market, where quality, design and price are judged by the same standards as any other maker.'}
+          </p>
+
+          <div className="grid md:grid-cols-3 gap-6">
+            {pillars.map((p, i) => {
+              const c = isBn ? p.bn : p.en;
+              return (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.08 }}
+                  className="bg-white rounded-2xl border border-brand-border p-8"
+                >
+                  <span className="block w-10 h-1 rounded-full bg-brand-accent mb-6" aria-hidden />
+                  <h2 className="text-xl font-bold text-brand-ink mb-3">{c.title}</h2>
+                  <p className="text-brand-muted leading-relaxed">{c.body}</p>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          <div className="mt-16">
+            <Link to="/shop" className="inline-flex items-center px-8 py-3.5 rounded-full bg-brand-primary text-white text-sm font-bold hover:bg-brand-primary/90 transition-colors">
+              {t('hero_cta_shop')}
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

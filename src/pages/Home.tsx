@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Product } from '../types';
 import { getFeaturedProducts } from '../services/productService';
 import ProductCard from '../components/ProductCard';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
+import { useLang } from '../lib/i18n';
 
 export default function Home({ id }: { id?: string }) {
+  const { t, lang } = useLang();
+  const isBn = lang === 'bn';
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -20,81 +23,82 @@ export default function Home({ id }: { id?: string }) {
   }, []);
 
   return (
-    <div id={id} className="pt-16 bg-white min-h-screen">
-      {/* Hero Section */}
-      <section className="relative min-h-[80vh] flex items-center overflow-hidden bg-brand-bg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center gap-12 z-10 w-full">
-          <motion.div 
-            initial={{ opacity: 0, x: -50 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-            className="md:w-1/2 space-y-8"
+    <div id={id} className="bg-white min-h-screen">
+      {/* Hero: empowerment first, products right below */}
+      <section className="relative overflow-hidden bg-brand-bg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid md:grid-cols-2 items-center gap-12">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+            className="space-y-7"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-white border border-brand-border rounded-full">
-              <span className="w-2 h-2 bg-brand-primary rounded-full animate-pulse"></span>
-              <span className="text-[10px] font-bold text-brand-primary uppercase tracking-widest">Purpose-driven artisan goods</span>
-            </div>
-            
-            <h1 className="text-6xl lg:text-8xl font-black text-slate-900 leading-[1.1] tracking-tight">
-              Purchase with <br/>
-              <span className="text-brand-primary">Purpose</span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-brand-border rounded-full text-xs font-bold text-brand-primary">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand-accent" aria-hidden />
+              {t('hero_badge')}
+            </span>
+
+            <h1 className="text-5xl lg:text-7xl font-bold text-brand-ink leading-[1.15]">
+              {t('hero_title_1')}
+              <br />
+              <span className="text-brand-primary">{t('hero_title_2')}</span>
             </h1>
-            
-            <p className="text-lg text-slate-500 max-w-md leading-relaxed">
-              Jotner Dokan connects persons with disabilities in Bangladesh to economic opportunity through eco-friendly home decor, daily-use products, and meaningful gifts.
+
+            <p className="text-lg text-brand-muted max-w-md leading-relaxed">
+              {t('hero_body')}
             </p>
-            
-            <div className="flex gap-4">
-              <Link to="/shop" className="btn-olive px-10 py-4 text-sm font-bold shadow-xl shadow-brand-primary/20">
-                Shop the Market
+
+            <div className="flex flex-wrap gap-4">
+              <Link to="/shop" className="inline-flex items-center px-8 py-3.5 rounded-full bg-brand-primary text-white text-sm font-bold hover:bg-brand-primary/90 transition-colors">
+                {t('hero_cta_shop')}
               </Link>
-              <Link to="/stories" className="btn-outline px-10 py-4 text-sm font-bold">
-                Our Story
+              <Link to="/artisan-stories" className="inline-flex items-center px-8 py-3.5 rounded-full border border-brand-ink/20 text-brand-ink text-sm font-bold hover:border-brand-primary hover:text-brand-primary transition-colors">
+                {t('hero_cta_story')}
               </Link>
             </div>
           </motion.div>
-          
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1 }}
-            className="md:w-1/2 relative flex justify-center"
+            transition={{ duration: 0.9 }}
+            className="relative flex justify-center"
           >
-            <div className="aspect-[4/5] w-full max-w-md bg-white rounded-[32px] overflow-hidden shadow-2xl relative rotate-2 group hover:rotate-0 transition-transform duration-700">
-               <img 
-                 src="/assets/products/botanical-tote.jpg" 
-                 alt="Jotner Dokan botanical canvas tote" 
-                 className="w-full h-full object-cover"
-               />
-               <div className="absolute inset-0 bg-gradient-to-t from-brand-secondary/75 to-transparent flex items-end p-10">
-                  <div>
-                    <p className="text-white font-bold text-lg mb-1">Botanical Canvas Tote</p>
-                    <p className="text-slate-200 text-xs">Eco-friendly daily use, handmade with purpose</p>
-                  </div>
-               </div>
+            <div className="aspect-[4/5] w-full max-w-md rounded-[28px] overflow-hidden shadow-xl relative">
+              <img
+                src="/assets/products/botanical-tote.jpg"
+                alt={isBn ? 'যত্নের দোকানের বোটানিকাল ক্যানভাস টোট' : 'Jotner Dokan botanical canvas tote'}
+                className="w-full h-full object-cover"
+              />
             </div>
-            <div className="absolute -bottom-10 -right-10 w-48 h-48 bg-brand-primary rounded-full blur-[80px] opacity-20 -z-10"></div>
+            <span className="absolute -bottom-4 -left-4 w-24 h-24 rounded-full bg-brand-accent/30 -z-10" aria-hidden />
           </motion.div>
         </div>
       </section>
 
-      {/* Featured Section */}
-      <section className="py-32 bg-white">
+      {/* Product line */}
+      <section className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-end mb-16">
+          <div className="flex justify-between items-end mb-12 gap-6">
             <div>
-              <h2 className="text-4xl font-bold text-slate-900 mb-2">Our Product Line</h2>
-              <p className="text-slate-500">Home decor, daily-use goods, and giftable art made through inclusive work.</p>
+              <h2 className="text-3xl md:text-4xl font-bold text-brand-ink mb-2">
+                {isBn ? 'আমাদের পণ্য' : 'Our product line'}
+              </h2>
+              <p className="text-brand-muted">
+                {isBn
+                  ? 'হোম ডেকোর, দৈনন্দিন ব্যবহারের পণ্য ও উপহারযোগ্য শিল্পকর্ম।'
+                  : 'Home décor, everyday goods and giftable art, made through inclusive work.'}
+              </p>
             </div>
-            <Link to="/shop" className="text-sm font-bold text-brand-primary hover:underline flex items-center gap-2 transition-colors">
-              Browse Market <ArrowRight size={16} />
+            <Link to="/shop" className="hidden sm:flex text-sm font-bold text-brand-primary hover:underline items-center gap-2 whitespace-nowrap">
+              {isBn ? 'সব পণ্য দেখুন' : 'Browse all'} <ArrowRight size={16} />
             </Link>
           </div>
-          
+
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
-              {[1,2,3,4,5].map(i => (
-                <div key={i} className="animate-pulse bg-slate-50 h-80 rounded-2xl"></div>
+              {[1, 2, 3, 4, 5].map(i => (
+                <div key={i} className="animate-pulse bg-brand-bg h-80 rounded-2xl"></div>
               ))}
             </div>
           ) : featuredProducts.length > 0 ? (
@@ -104,36 +108,45 @@ export default function Home({ id }: { id?: string }) {
               ))}
             </div>
           ) : (
-            <div className="text-center py-12 text-slate-400 font-sans text-xl border-2 border-dashed border-slate-100 rounded-3xl italic">
-              No products available yet. Check back soon.
+            <div className="text-center py-12 text-brand-muted border-2 border-dashed border-brand-border rounded-3xl">
+              {isBn ? 'এখনো কোনো পণ্য নেই। শীঘ্রই আবার দেখুন।' : 'No products yet. Please check back soon.'}
             </div>
           )}
         </div>
       </section>
 
-      {/* Impact Section */}
-      <section className="py-24 bg-slate-900 text-white overflow-hidden relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col items-center text-center">
-          <h2 className="text-5xl font-light mb-8">Creating <span className="serif-italic text-brand-primary text-6xl px-1">Economic Opportunity</span></h2>
-          <p className="text-slate-400 max-w-2xl text-lg leading-relaxed mb-12">
-            Jotner Dokan is a social business empowering persons with disabilities by fostering financial independence, customized eco-friendly products, and market access.
+      {/* Impact */}
+      <section className="py-24 bg-brand-ink text-white">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h2 className="text-3xl md:text-5xl font-bold mb-6">
+            {isBn ? 'সুযোগ তৈরি করা' : 'Creating economic opportunity'}
+          </h2>
+          <p className="text-white/70 max-w-2xl mx-auto text-lg leading-relaxed mb-14">
+            {isBn
+              ? 'যত্নের দোকান একটি সামাজিক উদ্যোগ, যা প্রতিবন্ধী মানুষদের আর্থিক স্বাধীনতা, নিজস্ব পণ্য এবং বাজারে প্রবেশের সুযোগ দেয়।'
+              : 'Jotner Dokan is a social enterprise giving persons with disabilities financial independence, product ownership and market access.'}
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 w-full max-w-4xl">
-            <div className="space-y-2">
-              <p className="text-4xl font-bold text-white tracking-tight">40</p>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Persons with disabilities and families in 2025</p>
+          <div className="grid md:grid-cols-3 gap-10">
+            <div>
+              <p className="text-4xl font-bold text-brand-accent">40</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-white/60 mt-2">
+                {isBn ? '২০২৫ সালে প্রতিবন্ধী ব্যক্তি ও পরিবার' : 'Persons with disabilities and families in 2025'}
+              </p>
             </div>
-            <div className="space-y-2">
-              <p className="text-4xl font-bold text-white tracking-tight">5M</p>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500">People with disabilities in Bangladesh</p>
+            <div>
+              <p className="text-4xl font-bold text-brand-accent">5M</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-white/60 mt-2">
+                {isBn ? 'বাংলাদেশে প্রতিবন্ধী মানুষ' : 'People with disabilities in Bangladesh'}
+              </p>
             </div>
-            <div className="space-y-2">
-              <p className="text-4xl font-bold text-white tracking-tight">B2C + B2B</p>
-              <p className="text-xs font-bold uppercase tracking-widest text-slate-500">Marketplace, events, and partnerships</p>
+            <div>
+              <p className="text-4xl font-bold text-brand-accent">B2C + B2B</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-white/60 mt-2">
+                {isBn ? 'বাজার, অনুষ্ঠান ও অংশীদারিত্ব' : 'Marketplace, events and partnerships'}
+              </p>
             </div>
           </div>
         </div>
-        <div className="absolute top-0 right-0 w-full h-full bg-brand-primary/10 blur-[120px] -z-0"></div>
       </section>
     </div>
   );

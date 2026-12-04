@@ -6,6 +6,8 @@ import ProductCard from '../components/ProductCard';
 import { motion } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
 import { useLang } from '../lib/i18n';
+import { DEMO_ARTISANS, IMPACT_PLACEHOLDERS } from '../lib/demoContent';
+import DemoBadge from '../components/DemoBadge';
 
 export default function Home({ id }: { id?: string }) {
   const { t, lang } = useLang();
@@ -112,6 +114,51 @@ export default function Home({ id }: { id?: string }) {
               {isBn ? 'এখনো কোনো পণ্য নেই। শীঘ্রই আবার দেখুন।' : 'No products yet. Please check back soon.'}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* Impact placeholders: no figures until sourced */}
+      <section className="py-24 bg-brand-ink text-white">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="mb-6"><DemoBadge /></div>
+          <h2 className="text-3xl md:text-5xl font-bold mb-14">
+            {isBn ? 'এক নজরে আমাদের কাজ' : 'Our work at a glance'}
+          </h2>
+          <div className="grid md:grid-cols-3 gap-10">
+            {IMPACT_PLACEHOLDERS.map(item => (
+              <div key={item.label}>
+                <p className="text-4xl font-bold text-brand-accent">—</p>
+                <p className="text-xs font-bold uppercase tracking-widest text-white/70 mt-2">{item.label}</p>
+                <p className="text-[11px] text-white/40 mt-1">{item.note}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Artisan spotlight (sample) */}
+      <section className="py-24 bg-white">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between mb-10 gap-4">
+            <div className="space-y-3">
+              <DemoBadge />
+              <h2 className="text-3xl font-bold text-brand-ink">{isBn ? 'শিল্পীদের সাথে পরিচিত হন' : 'Meet the artisans'}</h2>
+            </div>
+            <Link to="/artisan-stories" className="text-sm font-bold text-brand-primary hover:underline whitespace-nowrap">
+              {isBn ? 'সব গল্প' : 'All stories'}
+            </Link>
+          </div>
+          <div className="grid md:grid-cols-2 gap-8">
+            {DEMO_ARTISANS.map(a => (
+              <div key={a.id} className="flex gap-6 items-center bg-brand-bg rounded-3xl p-6 border border-brand-border">
+                <img src={a.avatarUrl} alt="" className="w-24 h-24 rounded-2xl object-cover" />
+                <div>
+                  <h3 className="font-bold text-brand-ink">{a.name}</h3>
+                  <p className="text-sm text-brand-muted mt-1">{a.bio}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

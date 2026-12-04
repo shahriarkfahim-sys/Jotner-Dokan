@@ -4,12 +4,16 @@ import { collection, getDocs } from 'firebase/firestore';
 import { ArtisanProfile } from '../types';
 import { motion } from 'motion/react';
 import { useLang } from '../lib/i18n';
+import { DEMO_ARTISANS } from '../lib/demoContent';
+import DemoBadge from '../components/DemoBadge';
 
 export default function ArtisanStories({ id }: { id?: string }) {
   const { lang } = useLang();
   const isBn = lang === 'bn';
   const [artisans, setArtisans] = useState<ArtisanProfile[]>([]);
   const [loading, setLoading] = useState(true);
+  const usingDemo = !loading && artisans.length === 0;
+  const list: ArtisanProfile[] = usingDemo ? (DEMO_ARTISANS as unknown as ArtisanProfile[]) : artisans;
 
   useEffect(() => {
     async function load() {
@@ -45,13 +49,12 @@ export default function ArtisanStories({ id }: { id?: string }) {
               <div key={i} className="animate-pulse bg-white/60 h-96 rounded-3xl" />
             ))}
           </div>
-        ) : artisans.length === 0 ? (
-          <p className="text-center text-brand-muted py-20">
-            {isBn ? 'শীঘ্রই শিল্পীদের গল্প যুক্ত হবে।' : 'Artisan stories will be added soon.'}
-          </p>
         ) : (
           <div className="space-y-24">
-            {artisans.map((artisan, idx) => (
+            {usingDemo && (
+              <div className="text-center"><DemoBadge /></div>
+            )}
+            {list.map((artisan, idx) => (
               <motion.section
                 key={artisan.id}
                 initial={{ opacity: 0, y: 30 }}

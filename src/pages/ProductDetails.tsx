@@ -10,7 +10,7 @@ import { motion } from 'motion/react';
 import { getProductById } from '../services/productService';
 import { formatPrice } from '../lib/money';
 import { useLang } from '../lib/i18n';
-import { DEMO_REVIEWS } from '../lib/demoContent';
+import { DEMO_REVIEWS, isSeededFixture } from '../lib/demoContent';
 import DemoBadge from '../components/DemoBadge';
 
 const SIZE_OPTIONS = ['Standard', 'Small', 'Medium', 'Large'];
@@ -42,7 +42,8 @@ export default function ProductDetails({ id: pageId }: { id?: string }) {
           if (productData.artisanId && productData.artisanId !== 'jotner_collective') {
             const artisanSnap = await getDoc(doc(db, 'artisans', productData.artisanId));
             if (artisanSnap.exists()) {
-              setArtisan({ id: artisanSnap.id, ...artisanSnap.data() } as ArtisanProfile);
+              const a = { id: artisanSnap.id, ...artisanSnap.data() } as ArtisanProfile;
+              if (!isSeededFixture(a.name)) setArtisan(a);
             }
           }
 
@@ -284,8 +285,8 @@ export default function ProductDetails({ id: pageId }: { id?: string }) {
                   <p className="text-brand-muted text-sm">{t.noReviews}</p>
                   {DEMO_REVIEWS.map(r => (
                     <div key={r.id} className="pb-6 border-b border-brand-border last:border-0">
-                      <span className="font-bold text-sm text-brand-ink">{r.userName}</span>
-                      <p className="text-brand-muted leading-relaxed mt-2">{r.comment}</p>
+                      <span className="font-bold text-sm text-brand-ink">{r.userName[lang]}</span>
+                      <p className="text-brand-muted leading-relaxed mt-2">{r.comment[lang]}</p>
                     </div>
                   ))}
                 </div>

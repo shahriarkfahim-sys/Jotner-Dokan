@@ -44,7 +44,7 @@ export default function Shop({ id }: { id?: string }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <header className="mb-12">
           <h1 className="text-5xl font-bold text-brand-ink mb-4">{isBn ? 'সব পণ্য' : 'All products'}</h1>
-          <p className="text-brand-muted max-w-xl">{isBn ? 'হোম ডেকোর ও দৈনন্দিন ব্যবহারের পণ্য, যা প্রতিবন্ধী শিল্পীদের হাতে তৈরি।' : 'Home décor and everyday products made by artisans with disabilities.'}</p>
+          <p className="text-brand-muted max-w-xl">{isBn ? 'শোড়া, আলপনা, হাতে আঁকা মাটির পাত্র আর রোজকার ব্যবহারের জিনিস।' : 'Sora, alpona, hand-painted clay and things for everyday use.'}</p>
         </header>
 
         {/* Toolbar */}

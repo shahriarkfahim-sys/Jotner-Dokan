@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { ComparisonProvider } from './context/ComparisonContext';
@@ -22,6 +22,7 @@ import Checkout from './pages/Checkout';
 import ComparisonOverlay from './components/ComparisonOverlay';
 import WhyJotner from './pages/WhyJotner';
 import { LanguageProvider } from './lib/i18n';
+import SkipLink from './components/SkipLink';
 
 export default function App() {
   return (
@@ -31,16 +32,19 @@ export default function App() {
         <ComparisonProvider>
           <Router>
             <div className="min-h-screen flex flex-col">
+              <SkipLink />
               <Navbar id="main-nav" />
-              <main className="flex-grow">
+              <main id="main" className="flex-grow">
                 <Routes>
                   <Route path="/" element={<Home id="home-page" />} />
                   <Route path="/shop" element={<Shop id="shop-page" />} />
                   <Route path="/product/:id" element={<ProductDetails id="product-details" />} />
-                  <Route path="/stories" element={<OurStory id="our-story-page" />} />
                   <Route path="/our-story" element={<OurStory id="our-story-page" />} />
-                  <Route path="/voices" element={<ArtisanStories id="stories-page" />} />
-                  <Route path="/artisan-stories" element={<ArtisanStories id="stories-page" />} />
+                  <Route path="/makers" element={<ArtisanStories id="makers-page" />} />
+                  {/* Old paths kept so existing links and shares do not 404. */}
+                  <Route path="/stories" element={<Navigate to="/our-story" replace />} />
+                  <Route path="/voices" element={<Navigate to="/makers" replace />} />
+                  <Route path="/artisan-stories" element={<Navigate to="/makers" replace />} />
                   <Route path="/why" element={<WhyJotner id="why-page" />} />
                   <Route path="/profile" element={<Profile id="profile-page" />} />
                   <Route path="/cart" element={<Cart id="cart-page" />} />

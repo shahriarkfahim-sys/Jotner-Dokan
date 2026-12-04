@@ -4,14 +4,16 @@ import { Link } from 'react-router-dom';
 import { Plus, Minus, ShoppingBag } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
+import OrderMakers from '../components/OrderMakers';
 
 const SIZE_OPTIONS = ['Standard', 'Small', 'Medium', 'Large'];
+const SIZE_BN: Record<string, string> = { Standard: 'স্ট্যান্ডার্ড', Small: 'ছোট', Medium: 'মাঝারি', Large: 'বড়' };
 const SHIPPING_FEE = 100;
 const VAT_RATE = 0.1;
 const formatTk = (amount: number) => `৳${amount.toLocaleString('en-BD', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function Cart({ id }: { id?: string }) {
-  const { lang } = useLang();
+  const { c, lang } = useLang();
   const isBn = lang === 'bn';
   const { items, total, removeFromCart, updateQuantity, updateSize, itemCount } = useCart();
   const { user, signIn } = useAuth();
@@ -28,7 +30,7 @@ export default function Cart({ id }: { id?: string }) {
             </div>
             <h2 className="text-3xl font-bold text-brand-ink mb-4">{isBn ? 'আপনার কার্ট খালি' : 'Your cart is empty'}</h2>
             <p className="text-neutral-500 mb-8 leading-relaxed">
-              Looks like you haven't added any beautiful handmade crafts to your collection yet.
+              {isBn ? 'এখনো কোনো পণ্য যোগ করা হয়নি।' : 'Nothing has been added yet.'}
             </p>
             <Link to="/shop" className="block rounded-full bg-brand-primary py-4 text-center text-sm font-bold text-white">{isBn ? 'পণ্য দেখুন' : 'Shop the collection'}</Link>
           </div>
@@ -53,7 +55,7 @@ export default function Cart({ id }: { id?: string }) {
               <h1 className="text-2xl font-black uppercase tracking-tight text-slate-950">{isBn ? 'আমার কার্ট' : 'My cart'} <span className="font-medium">({itemCount} {isBn ? 'টি' : 'items'})</span></h1>
               {!user && (
                 <button onClick={signIn} className="text-lg underline underline-offset-4 text-slate-950 hover:text-brand-primary">
-                  Sign In
+                  {isBn ? 'সাইন ইন' : 'Sign in'}
                 </button>
               )}
             </div>
@@ -82,7 +84,7 @@ export default function Cart({ id }: { id?: string }) {
                     className="mb-5 w-44 border border-slate-300 bg-white px-4 py-3 text-sm font-medium outline-none focus:border-brand-primary"
                   >
                     {SIZE_OPTIONS.map(size => (
-                      <option key={size}>{size}</option>
+                      <option key={size} value={size}>{isBn ? SIZE_BN[size] : size}</option>
                     ))}
                   </select>
 
@@ -106,13 +108,12 @@ export default function Cart({ id }: { id?: string }) {
                   </div>
 
                   <div className="mt-12 flex items-center gap-4 text-sm">
-                    <button className="underline underline-offset-4 hover:text-brand-primary">Gift Wrap</button>
                     <span className="text-slate-300">|</span>
                     <button 
                       onClick={() => removeFromCart(item.cartKey)}
                       className="underline underline-offset-4 hover:text-brand-primary"
                     >
-                      Remove
+                      {isBn ? 'সরান' : 'Remove'}
                     </button>
                   </div>
                 </div>
@@ -123,20 +124,19 @@ export default function Cart({ id }: { id?: string }) {
               </motion.div>
             ))}
             </div>
+
+            <OrderMakers items={items} />
           </div>
 
           {/* Summary */}
           <div>
             <div className="bg-slate-50 p-6 sticky top-32">
-              <Link to="/checkout" className="block w-full bg-black py-4 text-center text-sm font-black uppercase tracking-widest text-white hover:bg-brand-secondary transition-colors">
-                Checkout
+              <Link to="/checkout" className="block w-full rounded-full bg-brand-primary py-4 text-center text-sm font-bold text-white hover:bg-brand-primary-dark transition-colors">
+                {isBn ? 'চেকআউট' : 'Checkout'}
               </Link>
               <h2 className="text-2xl font-bold text-slate-950 mt-8 mb-6">{isBn ? 'অর্ডারের সারসংক্ষেপ' : 'Order summary'}</h2>
               
               <div className="space-y-4 mb-8">
-                <div className="border border-dashed border-slate-300 px-4 py-5 text-slate-500 font-medium">
-                  Apply Points/Credits/Gift Card
-                </div>
                 <div className="flex justify-between text-slate-950 font-medium">
                   <span>{isBn ? 'মোট পণ্যের দাম' : 'Subtotal'}</span>
                   <span>{formatTk(total)}</span>
@@ -155,8 +155,8 @@ export default function Cart({ id }: { id?: string }) {
                 </div>
               </div>
               
-              <p className="text-sm font-bold leading-relaxed text-slate-800">
-                Express delivery within 24 to 48 hours available for Dhaka City. Select option on next screen.
+              <p className="text-sm leading-relaxed text-brand-muted">
+                {isBn ? 'ডেলিভারির সময় ও চার্জ পরের ধাপে দেখানো হবে।' : 'Delivery time and charges are shown at the next step.'}
               </p>
             </div>
           </div>

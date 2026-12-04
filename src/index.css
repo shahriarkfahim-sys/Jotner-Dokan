@@ -1,64 +1,113 @@
 @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
-/* Brand system: deep green (trust, growth), antique gold (luxury, achievement),
-   warm clay (artisan hands, used decoratively only, never for small text). */
+/* ---------------------------------------------------------------
+   Brand system — colours sampled from the Jotner Dokan logo.
+   Teal  #16587C  (the wordmark "যত্নের" and the figure)
+   Magenta #D21777 (the wordmark "দোকান", the bag, the wheel hub)
+   Contrast verified to WCAG AA. Magenta fails on dark ink (2.93:1),
+   so --color-brand-accent-soft is used on dark surfaces instead.
+   --------------------------------------------------------------- */
 @theme {
-  --font-serif: "Hind Siliguri", system-ui, sans-serif;
   --font-sans: "Hind Siliguri", system-ui, sans-serif;
+  --font-serif: "Hind Siliguri", system-ui, sans-serif;
 
-  --color-brand-bg: #f7f2e9;
-  --color-brand-cream: #f7f2e9;
+  --color-brand-bg: #f7f5f1;          /* warm stone paper */
+  --color-brand-cream: #f7f5f1;
   --color-brand-surface: #ffffff;
-  --color-brand-border: #e6ded0;
-  --color-brand-sand: #efe6d6;
-  --color-brand-primary: #1f5c4e;
-  --color-brand-olive: #1f5c4e;
-  --color-brand-secondary: #1b2a26;
-  --color-brand-ink: #1b2a26;
-  --color-brand-muted: #5b6661;
-  --color-brand-accent: #c9a24b;
-  --color-brand-gold: #c9a24b;
-  --color-brand-clay: #b5673e;
+  --color-brand-border: #e5e0d8;
+  --color-brand-sand: #efeae1;
+
+  --color-brand-ink: #0d2a3a;         /* headings + body */
+  --color-brand-secondary: #0d2a3a;
+  --color-brand-muted: #566b76;       /* secondary text, AA on paper */
+
+  --color-brand-primary: #16587c;     /* logo teal — buttons, links */
+  --color-brand-olive: #16587c;
+  --color-brand-primary-dark: #0f4260;
+
+  --color-brand-accent: #d21777;      /* logo magenta — accents only */
+  --color-brand-clay: #d21777;
+  --color-brand-accent-soft: #f06fa8; /* magenta tint for dark surfaces */
 }
 
 @layer base {
   body {
-    @apply bg-brand-bg text-brand-secondary font-sans antialiased;
+    @apply bg-brand-bg text-brand-ink font-sans antialiased;
   }
-  
   h1, h2, h3, h4, h5, h6 {
-    @apply font-sans font-bold tracking-tight text-slate-900;
+    @apply font-sans font-bold text-brand-ink;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+
+  /* Visible focus for keyboard users on every interactive element. */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
 }
 
-.serif-italic {
-  font-family: var(--font-serif);
-  font-style: italic;
+/* Skip link — first stop for screen reader and keyboard users. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--color-brand-primary);
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  border-radius: 9999px;
+  font-weight: 700;
+  transition: top 0.15s ease;
 }
+.skip-link:focus { top: 1rem; }
 
-.organic-card {
-  @apply bg-white rounded-2xl border border-brand-border shadow-sm transition-all hover:shadow-md hover:border-brand-primary/20;
-}
+/* Measure cap for body copy. */
+.prose-measure { max-width: 64ch; }
 
 .btn-olive {
-  @apply bg-brand-primary text-white px-6 py-2.5 rounded-full font-semibold text-sm transition-all hover:bg-brand-primary/90 hover:shadow-lg hover:shadow-brand-primary/20 active:scale-95;
+  @apply inline-flex items-center justify-center rounded-full bg-brand-primary px-7 py-3 text-sm font-bold text-white transition-colors hover:bg-brand-primary-dark;
 }
-
 .btn-outline {
-  @apply border border-slate-200 text-slate-600 px-6 py-2.5 rounded-full font-semibold text-sm hover:bg-slate-50 transition-all hover:border-slate-300;
+  @apply inline-flex items-center justify-center rounded-full border border-brand-ink/20 px-7 py-3 text-sm font-bold text-brand-ink transition-colors hover:border-brand-primary hover:text-brand-primary;
+}
+.organic-card {
+  @apply bg-white rounded-2xl border border-brand-border transition-colors hover:border-brand-primary/30;
+}
+.serif-italic { font-style: italic; }
+.pill-image { border-radius: 9999px; @apply aspect-3/4 object-cover; }
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ---------------------------------------------------------------
+   Brand mark motion. The wheel turns about its own hub, which sits
+   at 26.8% / 71.7% of the mark — measured from the logo artwork.
+   --------------------------------------------------------------- */
+@keyframes jd-roll { to { transform: rotate(360deg); } }
+
+.jd-mark { position: relative; display: block; }
+.jd-mark img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.jd-mark .jd-wheel { transform-origin: 26.8% 71.7%; }
+
+.jd-mark[data-spin='hover']:hover .jd-wheel,
+.jd-mark[data-spin='hover']:focus-visible .jd-wheel {
+  animation: jd-roll 2.4s linear infinite;
+}
+.jd-mark[data-spin='always'] .jd-wheel {
+  animation: jd-roll 3.6s linear infinite;
 }
 
-.pill-image {
-  border-radius: 9999px;
-  @apply aspect-3/4 object-cover;
-}
-
-/* Scrollbar styles */
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* Anyone who has asked their system to reduce motion gets none of it.
+   Vestibular conditions are disabilities; this is not optional here. */
+@media (prefers-reduced-motion: reduce) {
+  .jd-mark .jd-wheel { animation: none !important; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

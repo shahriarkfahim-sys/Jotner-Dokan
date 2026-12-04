@@ -1,176 +1,157 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
+import { ArrowRight } from 'lucide-react';
 import { Product } from '../types';
 import { getFeaturedProducts } from '../services/productService';
 import ProductCard from '../components/ProductCard';
-import { motion } from 'motion/react';
-import { ArrowRight } from 'lucide-react';
-import { useLang } from '../lib/i18n';
-import { DEMO_ARTISANS, IMPACT_PLACEHOLDERS } from '../lib/demoContent';
+import BrandMark from '../components/BrandMark';
 import DemoBadge from '../components/DemoBadge';
+import { DEMO_ARTISANS } from '../lib/demoContent';
+import { useLang } from '../lib/i18n';
+import Reveal from '../components/Reveal';
 
 export default function Home({ id }: { id?: string }) {
-  const { t, lang } = useLang();
-  const isBn = lang === 'bn';
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+  const { c, lang } = useLang();
+  const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function load() {
-      const products = await getFeaturedProducts(5);
-      setFeaturedProducts(products);
-      setLoading(false);
-    }
-    load();
+    getFeaturedProducts(5)
+      .then(setProducts)
+      .finally(() => setLoading(false));
   }, []);
 
   return (
-    <div id={id} className="bg-white min-h-screen">
-      {/* Hero: empowerment first, products right below */}
-      <section className="relative overflow-hidden bg-brand-bg">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid md:grid-cols-2 items-center gap-12">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="space-y-7"
-          >
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-brand-border rounded-full text-xs font-bold text-brand-primary">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-accent" aria-hidden />
-              {t('hero_badge')}
-            </span>
-
-            <h1 className="text-5xl lg:text-7xl font-bold text-brand-ink leading-[1.15]">
-              {t('hero_title_1')}
-              <br />
-              <span className="text-brand-primary">{t('hero_title_2')}</span>
-            </h1>
-
-            <p className="text-lg text-brand-muted max-w-md leading-relaxed">
-              {t('hero_body')}
+    <div id={id} className="bg-brand-surface">
+      {/* 1 — Hero: the craft and its provenance. */}
+      <section className="bg-brand-bg">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid md:grid-cols-2 items-center gap-12 lg:gap-16">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="space-y-7">
+            <p className="flex items-center gap-3 text-xs font-bold tracking-[0.18em] uppercase text-brand-primary">
+              <BrandMark size={30} spin="hover" />
+              {c.hero.eyebrow}
             </p>
 
-            <div className="flex flex-wrap gap-4">
-              <Link to="/shop" className="inline-flex items-center px-8 py-3.5 rounded-full bg-brand-primary text-white text-sm font-bold hover:bg-brand-primary/90 transition-colors">
-                {t('hero_cta_shop')}
-              </Link>
-              <Link to="/artisan-stories" className="inline-flex items-center px-8 py-3.5 rounded-full border border-brand-ink/20 text-brand-ink text-sm font-bold hover:border-brand-primary hover:text-brand-primary transition-colors">
-                {t('hero_cta_story')}
-              </Link>
+            <h1 className="text-[2.6rem] leading-[1.15] lg:text-6xl lg:leading-[1.1] font-bold text-brand-ink">
+              {c.hero.titleA}
+              <br />
+              <span className="text-brand-primary">{c.hero.titleB}</span>
+            </h1>
+
+            <p className="text-lg text-brand-muted leading-relaxed max-w-md">{c.hero.body}</p>
+
+            <div className="flex flex-wrap gap-3">
+              <Link to="/shop" className="btn-olive px-8 py-3.5">{c.hero.ctaShop}</Link>
+              <Link to="/makers" className="btn-outline px-8 py-3.5">{c.hero.ctaMakers}</Link>
             </div>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.9 }}
-            className="relative flex justify-center"
-          >
-            <div className="aspect-[4/5] w-full max-w-md rounded-[28px] overflow-hidden shadow-xl relative">
+          <motion.div initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7, delay: 0.1 }} className="relative">
+            <div className="aspect-4/5 w-full max-w-md mx-auto rounded-3xl overflow-hidden bg-brand-sand">
               <img
-                src="/assets/products/botanical-tote.jpg"
-                alt={isBn ? 'যত্নের দোকানের বোটানিকাল ক্যানভাস টোট' : 'Jotner Dokan botanical canvas tote'}
+                src="/assets/products/owl-shora.jpg"
+                alt={c.hero.eyebrow}
                 className="w-full h-full object-cover"
+                width={800}
+                height={1000}
               />
             </div>
-            <span className="absolute -bottom-4 -left-4 w-24 h-24 rounded-full bg-brand-accent/30 -z-10" aria-hidden />
+            <span aria-hidden="true" className="absolute -z-10 -bottom-6 -left-2 w-32 h-32 rounded-full bg-brand-accent/15" />
           </motion.div>
         </div>
       </section>
 
-      {/* Product line */}
-      <section className="py-24 bg-white">
+      {/* 2 — The goods, straight after the hero. */}
+      <section className="py-20 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-end mb-12 gap-6">
+          <div className="flex flex-wrap justify-between items-end gap-4 mb-12">
             <div>
-              <h2 className="text-3xl md:text-4xl font-bold text-brand-ink mb-2">
-                {isBn ? 'আমাদের পণ্য' : 'Our product line'}
-              </h2>
-              <p className="text-brand-muted">
-                {isBn
-                  ? 'হোম ডেকোর, দৈনন্দিন ব্যবহারের পণ্য ও উপহারযোগ্য শিল্পকর্ম।'
-                  : 'Home décor, everyday goods and giftable art, made through inclusive work.'}
-              </p>
+              <h2 className="text-3xl md:text-4xl mb-2">{c.products.heading}</h2>
+              <p className="text-brand-muted">{c.products.sub}</p>
             </div>
-            <Link to="/shop" className="hidden sm:flex text-sm font-bold text-brand-primary hover:underline items-center gap-2 whitespace-nowrap">
-              {isBn ? 'সব পণ্য দেখুন' : 'Browse all'} <ArrowRight size={16} />
+            <Link to="/shop" className="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">
+              {c.products.browse} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
 
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
-              {[1, 2, 3, 4, 5].map(i => (
-                <div key={i} className="animate-pulse bg-brand-bg h-80 rounded-2xl"></div>
-              ))}
-            </div>
-          ) : featuredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
-              {featuredProducts.map(product => (
-                <ProductCard key={product.id} product={product} />
-              ))}
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-8">
+              {[1, 2, 3, 4, 5].map(i => <div key={i} className="animate-pulse bg-brand-bg h-80 rounded-2xl" />)}
             </div>
           ) : (
-            <div className="text-center py-12 text-brand-muted border-2 border-dashed border-brand-border rounded-3xl">
-              {isBn ? 'এখনো কোনো পণ্য নেই। শীঘ্রই আবার দেখুন।' : 'No products yet. Please check back soon.'}
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-8">
+              {products.map(p => <ProductCard key={p.id} product={p} />)}
             </div>
           )}
         </div>
       </section>
 
-      {/* Impact placeholders: no figures until sourced */}
-      <section className="py-24 bg-brand-ink text-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="mb-6"><DemoBadge /></div>
-          <h2 className="text-3xl md:text-5xl font-bold mb-14">
-            {isBn ? 'এক নজরে আমাদের কাজ' : 'Our work at a glance'}
-          </h2>
-          <div className="grid md:grid-cols-3 gap-10">
-            {IMPACT_PLACEHOLDERS.map(item => (
-              <div key={item.label}>
-                <p className="text-4xl font-bold text-brand-accent">—</p>
-                <p className="text-xs font-bold uppercase tracking-widest text-white/70 mt-2">{item.label}</p>
-                <p className="text-[11px] text-white/40 mt-1">{item.note}</p>
-              </div>
-            ))}
-          </div>
+      {/* 3 — What "made well" means here. */}
+      <section className="py-20 lg:py-24 bg-brand-bg">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-8">
+          {c.pillars.map((p, i) => (
+            <Reveal key={p.title} delay={i * 0.07}>
+              <span aria-hidden="true" className="block w-9 h-[3px] rounded-full bg-brand-accent mb-5" />
+              <h3 className="text-xl mb-2.5">{p.title}</h3>
+              <p className="text-brand-muted leading-relaxed">{p.body}</p>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* Artisan spotlight (sample) */}
-      <section className="py-24 bg-white">
+      {/* 4 — Said once, plainly, and never on a buy button. */}
+      <section className="py-24 bg-brand-ink text-white">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <Reveal>
+            <BrandMark size={64} spin="hover" className="mx-auto mb-8" />
+            <h2 className="text-2xl md:text-4xl text-white mb-6 leading-snug">{c.provenance.heading}</h2>
+            <p className="text-lg text-white/75 leading-relaxed">{c.provenance.body}</p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* 5 — The people. */}
+      <section className="py-20 lg:py-24">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-10 gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
             <div className="space-y-3">
               <DemoBadge />
-              <h2 className="text-3xl font-bold text-brand-ink">{isBn ? 'শিল্পীদের সাথে পরিচিত হন' : 'Meet the artisans'}</h2>
+              <h2 className="text-3xl">{c.makersTeaser.heading}</h2>
             </div>
-            <Link to="/artisan-stories" className="text-sm font-bold text-brand-primary hover:underline whitespace-nowrap">
-              {isBn ? 'সব গল্প' : 'All stories'}
+            <Link to="/makers" className="inline-flex items-center gap-2 text-sm font-bold text-brand-primary hover:underline">
+              {c.makersTeaser.link} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
-          <div className="grid md:grid-cols-2 gap-8">
-            {DEMO_ARTISANS.map(a => (
-              <div key={a.id} className="flex gap-6 items-center bg-brand-bg rounded-3xl p-6 border border-brand-border">
-                <img src={a.avatarUrl} alt="" className="w-24 h-24 rounded-2xl object-cover" />
+
+          <div className="grid sm:grid-cols-2 gap-6">
+            {DEMO_ARTISANS.map((a, i) => (
+              <Reveal as="article" key={a.id} delay={i * 0.07} className="flex gap-5 items-center bg-brand-bg rounded-2xl p-5 border border-brand-border">
+                <img src={a.avatarUrl} alt="" className="w-20 h-20 rounded-xl object-cover shrink-0" width={160} height={160} />
                 <div>
-                  <h3 className="font-bold text-brand-ink">{a.name}</h3>
-                  <p className="text-sm text-brand-muted mt-1">{a.bio}</p>
+                  <h3 className="text-base">{a.name[lang]}</h3>
+                  <p className="text-sm text-brand-muted mt-1 leading-relaxed">{a.bio[lang]}</p>
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Closing call to action: the single place the full mission is explained */}
-      <section className="py-20 bg-brand-bg">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <h2 className="text-2xl md:text-3xl font-bold text-brand-ink">
-            {isBn ? 'আমাদের উদ্যোগ সম্পর্কে আরও জানুন' : 'Learn more about our social enterprise'}
-          </h2>
-          <Link to="/why" className="inline-flex items-center px-8 py-3.5 rounded-full border border-brand-ink/20 text-brand-ink text-sm font-bold hover:border-brand-primary hover:text-brand-primary transition-colors">
-            {t('nav_why')}
-          </Link>
+      {/* 6 — Context. Every figure shows where it came from. */}
+      <section className="py-20 lg:py-24 bg-brand-bg border-t border-brand-border">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl md:text-3xl mb-12">{c.figures.heading}</h2>
+          <dl className="grid md:grid-cols-3 gap-10">
+            {c.figures.items.map(f => (
+              <div key={f.label}>
+                <dt className="text-4xl font-bold text-brand-primary mb-2">{f.value}</dt>
+                <dd className="text-brand-ink leading-snug">{f.label}</dd>
+                <dd className="text-xs text-brand-muted mt-2.5">{f.source}</dd>
+              </div>
+            ))}
+          </dl>
+          <Link to="/why" className="btn-outline mt-12">{c.nav.why}</Link>
         </div>
       </section>
     </div>

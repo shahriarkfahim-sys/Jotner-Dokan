@@ -118,14 +118,9 @@ export default function Home({ id }: { id?: string }) {
       {/* Impact */}
       <section className="py-24 bg-brand-ink text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl md:text-5xl font-bold mb-6">
-            {isBn ? 'সুযোগ তৈরি করা' : 'Creating economic opportunity'}
+          <h2 className="text-3xl md:text-5xl font-bold mb-14">
+            {isBn ? 'এক নজরে আমাদের কাজ' : 'Our work at a glance'}
           </h2>
-          <p className="text-white/70 max-w-2xl mx-auto text-lg leading-relaxed mb-14">
-            {isBn
-              ? 'যত্নের দোকান একটি সামাজিক উদ্যোগ, যা প্রতিবন্ধী মানুষদের আর্থিক স্বাধীনতা, নিজস্ব পণ্য এবং বাজারে প্রবেশের সুযোগ দেয়।'
-              : 'Jotner Dokan is a social enterprise giving persons with disabilities financial independence, product ownership and market access.'}
-          </p>
           <div className="grid md:grid-cols-3 gap-10">
             <div>
               <p className="text-4xl font-bold text-brand-accent">40</p>
@@ -146,6 +141,18 @@ export default function Home({ id }: { id?: string }) {
               </p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Closing call to action: the single place the full mission is explained */}
+      <section className="py-20 bg-brand-bg">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <h2 className="text-2xl md:text-3xl font-bold text-brand-ink">
+            {isBn ? 'আমাদের উদ্যোগ সম্পর্কে আরও জানুন' : 'Learn more about our social enterprise'}
+          </h2>
+          <Link to="/why" className="inline-flex items-center px-8 py-3.5 rounded-full border border-brand-ink/20 text-brand-ink text-sm font-bold hover:border-brand-primary hover:text-brand-primary transition-colors">
+            {t('nav_why')}
+          </Link>
         </div>
       </section>
     </div>
